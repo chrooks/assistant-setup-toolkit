@@ -3,7 +3,6 @@ paths:
   - "**/*.tsx"
   - "**/*.jsx"
   - "**/hooks/**/*.ts"
-  - "**/hooks/**/*.js"
   - "**/use-*.ts"
   - "**/use-*.tsx"
 ---

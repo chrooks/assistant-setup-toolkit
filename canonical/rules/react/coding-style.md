@@ -5,7 +5,6 @@ paths:
   - "**/components/**/*.ts"
   - "**/components/**/*.js"
   - "**/hooks/**/*.ts"
-  - "**/hooks/**/*.js"
 ---
 # React Coding Style
 
