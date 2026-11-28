@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// UserPromptSubmit hook: per-turn completion-status (Quick Recap) reminder.
+// UserPromptSubmit hook: completion-status (Quick Recap) reminder.
+//
+// Cadence (reminder-cadence.js): first prompt, every 20th, and after a compaction.
 //
 // Re-injects a short nudge to end work-completing turns with a single
 // 🟢/🟡/🔴 status line. This is the per-turn anti-drift guard that complements
@@ -25,22 +27,16 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { emitContext, readPayload, shouldRemind } from "./reminder-cadence.js";
 
-function readPayload() {
-  try {
-    return fs.readFileSync(0, "utf-8");
-  } catch {
-    return "";
-  }
-}
-
-// Per-turn nudge, not a rulebook. Telegraphic, imperative; full rules live once
-// in CLAUDE.md (loaded at start) so they are not re-paid every turn.
+// Nudge, not a rulebook. Telegraphic, imperative; full rules live once in
+// CLAUDE.md. The brief, glossing, one-topic, and decision-block rules are in
+// the communication-style reminder, so this one carries only the status line.
 const REMINDER =
-  "Quick-recap reminder: after completed work, put a 1-3 sentence brief under any `Proof:` line (what it does, what to demo, what is risky), describe code in words, and end with **TLDR:** (1-3 lines), then one status line under 100 chars: 🟢 finished (needs a `Proof:` line leading the report) / 🟡 follow-up (name it) / 🔴 blocked. Nothing after it. Pure Q&A: no line. Gloss each session codename; one topic per response. The final message stands alone. A decision for the user goes last, above the TLDR: brief it, list the options, then recommend one by name.";
+  "Quick-recap reminder: after completed work, end with **TLDR:** (1-3 lines), then one status line under 100 chars: 🟢 finished (needs a `Proof:` line leading the report) / 🟡 follow-up (name it) / 🔴 blocked. Nothing after it. Pure Q&A: no line.";
 
 function main() {
-  const payload = readPayload();
+  const { raw, data } = readPayload();
 
   // Disable via env var
   if (process.env.CLAUDE_QUICK_RECAP_REMINDER === "0") return;
@@ -55,12 +51,10 @@ function main() {
   }
 
   // Codex displays UserPromptSubmit additionalContext as transcript noise, so
-  // this hook stays quiet there. Claude Code keeps the flat additionalContext shape.
-  if (/"turn_id"\s*:/.test(payload)) return;
+  // this hook stays quiet there.
+  if (/"turn_id"\s*:/.test(raw)) return;
 
-  process.stdout.write(
-    `${JSON.stringify({ suppressOutput: true, additionalContext: REMINDER })}\n`,
-  );
+  if (shouldRemind("quick-recap", data)) emitContext(REMINDER);
 }
 
 try {

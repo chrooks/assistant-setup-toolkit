@@ -88,13 +88,12 @@ describe("DevOS steering hook", () => {
     expect(result.stderr).toBe("");
 
     const payload = JSON.parse(result.stdout) as {
-      suppressOutput: boolean;
-      additionalContext: string;
+      hookSpecificOutput: { hookEventName: string; additionalContext: string };
     };
-    expect(payload.suppressOutput).toBe(true);
-    expect(payload.additionalContext).toContain("dex-table-controls");
-    expect(payload.additionalContext).toContain("stage=scope");
-    expect(payload.additionalContext).toContain("next=/grill-me 2");
+    expect(payload.hookSpecificOutput.hookEventName).toBe("UserPromptSubmit");
+    expect(payload.hookSpecificOutput.additionalContext).toContain("dex-table-controls");
+    expect(payload.hookSpecificOutput.additionalContext).toContain("stage=scope");
+    expect(payload.hookSpecificOutput.additionalContext).toContain("next=/grill-me 2");
   });
 
   it("still finds a legacy feature_requests/*-throughline.md run", () => {
@@ -107,8 +106,8 @@ describe("DevOS steering hook", () => {
     });
 
     expect(result.status).toBe(0);
-    const payload = JSON.parse(result.stdout) as { additionalContext: string };
-    expect(payload.additionalContext).toContain("dex-table-controls");
+    const payload = JSON.parse(result.stdout) as { hookSpecificOutput: { additionalContext: string } };
+    expect(payload.hookSpecificOutput.additionalContext).toContain("dex-table-controls");
   });
 
   it("nudges /dev and /grill-me routing when no Throughline exists", () => {
@@ -122,10 +121,10 @@ describe("DevOS steering hook", () => {
     expect(result.stderr).toBe("");
     const payload = JSON.parse(result.stdout.trim());
     expect(payload.suppressOutput).toBe(true);
-    expect(payload.additionalContext).toContain("No DevOS run is active");
-    expect(payload.additionalContext).toContain("opens with /dev");
-    expect(payload.additionalContext).toContain("/grill-me");
-    expect(payload.additionalContext).not.toContain("DevOS run active:");
+    expect(payload.hookSpecificOutput.additionalContext).toContain("No DevOS run is active");
+    expect(payload.hookSpecificOutput.additionalContext).toContain("opens with /dev");
+    expect(payload.hookSpecificOutput.additionalContext).toContain("/grill-me");
+    expect(payload.hookSpecificOutput.additionalContext).not.toContain("DevOS run active:");
   });
 
   it("nudges routing when the only Throughline is done", () => {
@@ -139,8 +138,8 @@ describe("DevOS steering hook", () => {
 
     expect(result.status).toBe(0);
     const payload = JSON.parse(result.stdout.trim());
-    expect(payload.additionalContext).toContain("No DevOS run is active");
-    expect(payload.additionalContext).not.toContain("dex-table-controls");
+    expect(payload.hookSpecificOutput.additionalContext).toContain("No DevOS run is active");
+    expect(payload.hookSpecificOutput.additionalContext).not.toContain("dex-table-controls");
   });
 
   it("writes a 'fired' breadcrumb when debug is on and a run is active", () => {

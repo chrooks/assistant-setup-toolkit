@@ -10,9 +10,13 @@
 // mode is exactly the drift being guarded against, so trusting it to maintain a
 // flag file would put the guard inside the thing it guards.
 //
-// State: ~/.claude/.ship-mode.on (presence = active). Toggled by phrases in the
-// submitted prompt, so it survives compaction and works even when the Skill was
-// never explicitly invoked.
+// State: ~/.claude/.reminder-state/<session_id>.ship-mode.on (presence = active).
+// One file per session, so turning the mode on in one session leaves the others
+// alone. Toggled by phrases in the submitted prompt, so it survives compaction
+// and works even when the Skill was never explicitly invoked.
+//
+// Cadence (reminder-cadence.js): the activating prompt, then every 20th prompt
+// and the first prompt after a compaction while the mode stays on.
 //
 // `node {hook}` resolves identically on Mac, bare Windows, and Windows+WSL.
 //
@@ -31,9 +35,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { emitContext, readPayload, resetReminder, sessionKey, shouldRemind, stateDir } from "./reminder-cadence.js";
 
-const STATE_FILE = ".ship-mode.on";
 const OFF_FILE = ".ship-mode-reminder.off";
+const NAME = "ship-mode";
 
 // Deactivation is checked first and matched broadly: a false negative leaves the
 // human stuck in a mode they tried to exit, which is worse than a false positive
@@ -51,14 +56,6 @@ const ACTIVATE =
 // too much.
 const REMINDER =
   "SHIP MODE ACTIVE. Lead with what the user must decide or do. Infer reversible choices; do not ask. Chain obvious steps and report once. Ask design calls in dependency order. Irreversible, destructive, outward-facing, secret, or money actions still need explicit confirmation. Never hide bad news. Put anything only they can run under 'Needs you:'.";
-
-function readPayload() {
-  try {
-    return fs.readFileSync(0, "utf-8");
-  } catch {
-    return "";
-  }
-}
 
 // The prompt text lives at different keys across harness versions; fall back to
 // the whole payload so a shape change degrades to over-matching, not silence.
@@ -83,14 +80,14 @@ function main() {
     return;
   }
 
-  const payload = readPayload();
+  const { raw, data } = readPayload();
 
   // Codex displays UserPromptSubmit additionalContext as transcript noise, so
-  // this hook stays quiet there. Claude Code keeps the flat additionalContext shape.
-  if (/"turn_id"\s*:/.test(payload)) return;
+  // this hook stays quiet there.
+  if (/"turn_id"\s*:/.test(raw)) return;
 
-  const prompt = extractPrompt(payload);
-  const statePath = path.join(claudeDir, STATE_FILE);
+  const prompt = extractPrompt(raw);
+  const statePath = path.join(stateDir(), `${sessionKey(data) || "nosession"}.ship-mode.on`);
 
   if (DEACTIVATE.test(prompt)) {
     try {
@@ -103,23 +100,18 @@ function main() {
 
   if (ACTIVATE.test(prompt)) {
     try {
-      fs.mkdirSync(claudeDir, { recursive: true });
+      fs.mkdirSync(stateDir(), { recursive: true });
       fs.writeFileSync(statePath, "");
     } catch {
-      // Fall through — the reminder below still fires for this turn even if the
-      // state could not be persisted.
+      // The reminder below still fires for this turn even if the state could not
+      // be persisted.
     }
-    process.stdout.write(
-      `${JSON.stringify({ suppressOutput: true, additionalContext: REMINDER })}\n`,
-    );
+    resetReminder(NAME, data);
+  } else if (!fs.existsSync(statePath)) {
     return;
   }
 
-  if (!fs.existsSync(statePath)) return;
-
-  process.stdout.write(
-    `${JSON.stringify({ suppressOutput: true, additionalContext: REMINDER })}\n`,
-  );
+  if (shouldRemind(NAME, data)) emitContext(REMINDER);
 }
 
 try {

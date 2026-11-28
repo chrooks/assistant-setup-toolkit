@@ -47,7 +47,14 @@ function buildMessage() {
 
 function main() {
   const message = buildMessage();
-  process.stdout.write(JSON.stringify({ suppressOutput: true, additionalContext: message }));
+  // Claude Code reads SessionStart context only from hookSpecificOutput; a flat
+  // top-level additionalContext is silently dropped.
+  process.stdout.write(
+    JSON.stringify({
+      suppressOutput: true,
+      hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: message },
+    }),
+  );
 }
 
 try {

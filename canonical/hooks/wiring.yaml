@@ -33,7 +33,12 @@
 version: 1
 
 hooks:
-  - file: lexicon-reminder.js
+  # Communication-style reminder — repeats the Communication Style section of
+  # the installed instructions (ASD-STE100 included). Like every reminder hook
+  # below, it fires on the reminder-cadence.js schedule: first prompt, every
+  # 20th, and after a compaction. Claude-only: Codex shows additionalContext
+  # as transcript noise.
+  - file: communication-style-reminder.js
     event: UserPromptSubmit
     targets: [claude-code]
     # Optional fields you can add per entry:
@@ -42,29 +47,31 @@ hooks:
     #   command: "node {hook}"   # default is `node {hook}` where {hook} is the absolute hook path
     #   variants:                # Variant gate — entry wires only when every pair
     #     machine: work          # matches the run's resolved variants (preset/flags)
-  # DevOS steering — re-anchors an active run every turn so it survives
-  # compaction. Fires only when the current project has a Throughline with
-  # status: in_progress; otherwise prints nothing. Claude-code only, mirroring
-  # lexicon-reminder (Codex shows additionalContext as transcript noise).
+  # DevOS steering — re-anchors an active run so it survives compaction, and
+  # fires at once when the run's stage changes. With no active run it adds a
+  # one-line /dev routing nudge. Claude-code only.
   - file: devos-steering.js
     event: UserPromptSubmit
     targets: [claude-code]
-  # Quick-recap completion-status nudge — re-injects every turn so the
-  # 🟢/🟡/🔴 status-line convention survives long sessions and compaction.
-  # Only work-completing turns get a line; Q&A skips it. Full rules live in
-  # canonical/INSTRUCTIONS.md. Claude-only, mirroring lexicon-reminder (Codex shows
-  # additionalContext as transcript noise).
+  # Quick-recap completion-status nudge — keeps the TLDR + 🟢/🟡/🔴 status-line
+  # convention alive in long sessions and after compaction. Full rules live in
+  # canonical/INSTRUCTIONS.md. Claude-only.
   - file: quick-recap-reminder.js
     event: UserPromptSubmit
     targets: [claude-code]
   # Ship-mode anti-drift guard. The hook owns the mode's on/off state itself
-  # (~/.claude/.ship-mode.on, toggled by phrases in the prompt) rather than
-  # trusting the model to maintain a flag — the model forgetting the mode is
-  # precisely the drift being guarded against. Silent unless the mode is on.
-  # Claude-only, mirroring lexicon-reminder (Codex shows additionalContext as
-  # transcript noise).
+  # (one file per session under ~/.claude/.reminder-state/, toggled by phrases
+  # in the prompt) rather than trusting the model to maintain a flag — the
+  # model forgetting the mode is precisely the drift being guarded against.
+  # Silent unless the mode is on in this session. Claude-only.
   - file: ship-mode-reminder.js
     event: UserPromptSubmit
+    targets: [claude-code]
+  # Reminder cadence reset — after a compaction, clears this session's reminder
+  # counters so every reminder hook above fires on the next prompt. Also prunes
+  # stale per-session state. The reminder hooks import this file as a module.
+  - file: reminder-cadence.js
+    event: SessionStart
     targets: [claude-code]
   - file: strategic-compact.js
     event: PreToolUse
@@ -120,7 +127,7 @@ hooks:
   # Living-diagram upkeep — after a `git commit` in a repo carrying
   # docs/roadmap/*-model.json models, reminds the assistant to update them
   # when the commit touched source but neither model. Self-gates: silent in
-  # repos without models. Claude-only, mirroring lexicon-reminder (Codex
+  # repos without models. Claude-only, mirroring the reminder hooks (Codex
   # shows additionalContext as transcript noise).
   - file: diagram-upkeep.js
     event: PostToolUse

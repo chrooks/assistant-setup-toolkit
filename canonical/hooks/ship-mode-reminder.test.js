@@ -25,17 +25,17 @@ function setup() {
   return { tmp, home };
 }
 
-function run(home, prompt, env = {}) {
+function run(home, prompt, env = {}, session = "s1") {
   const stdout = execFileSync("node", [HOOK], {
-    input: JSON.stringify({ prompt }),
+    input: JSON.stringify({ prompt, session_id: session }),
     env: { ...process.env, HOME: home, ...env },
     encoding: "utf-8",
   });
   return stdout.trim();
 }
 
-function statePath(home) {
-  return path.join(home, ".claude", ".ship-mode.on");
+function statePath(home, session = "s1") {
+  return path.join(home, ".claude", ".reminder-state", `${session}.ship-mode.on`);
 }
 
 const tests = [];
@@ -58,19 +58,30 @@ test("activates on an explicit signal and injects the reminder", () => {
   const out = run(home, "ship mode — get these two issues done");
 
   assert.match(out, /SHIP MODE ACTIVE/);
-  assert.equal(JSON.parse(out).suppressOutput, true);
+  assert.equal(JSON.parse(out).hookSpecificOutput.hookEventName, "UserPromptSubmit");
   assert.equal(fs.existsSync(statePath(home)), true);
 });
 
-test("persists across later turns that carry no signal", () => {
+test("persists across later turns and re-fires on the cadence", () => {
   const { home } = setup();
 
   run(home, "just ship it");
-  const out = run(home, "ok now do the other one");
+  // The drift happens on turns that say nothing about the mode, which is
+  // exactly when the model would have forgotten. Quiet in between, back at 20.
+  const outs = Array.from({ length: 20 }, () => run(home, "ok now do the other one"));
 
-  // This is the whole point: the drift happens on turns that say nothing about
-  // the mode, which is exactly when the model would have forgotten.
-  assert.match(out, /SHIP MODE ACTIVE/);
+  assert.equal(outs.slice(0, 19).every((o) => o === ""), true);
+  assert.match(outs[19], /SHIP MODE ACTIVE/);
+  assert.equal(fs.existsSync(statePath(home)), true);
+});
+
+test("stays inside the session that turned it on", () => {
+  const { home } = setup();
+
+  run(home, "ship mode", {}, "s1");
+
+  assert.equal(run(home, "an ordinary prompt", {}, "s2"), "");
+  assert.equal(fs.existsSync(statePath(home, "s2")), false);
 });
 
 test("deactivates on an exit phrase and stops injecting", () => {

@@ -1,17 +1,16 @@
 #!/usr/bin/env node
-// UserPromptSubmit hook: DevOS per-turn steering.
+// UserPromptSubmit hook: DevOS steering.
 //
 // Keeps a DevOS run alive across turns. If the current project has an active
 // Throughline (a file matching .tasks/*/throughline.md with
 // `status: in_progress`), this re-injects a one-line reminder of the current
-// stage and next action on every user turn. A skill is a one-shot injected
-// prompt, so over a long session or after compaction the agent can forget a run
-// is active; this hook fires every turn (guaranteed by the harness, not the
-// model) and re-anchors it. It fires ONLY when an active Throughline exists, so
-// it adds one routing line otherwise: a build-shaped request opens with /dev,
-// design questions go through /grill-me.
+// stage and next action. A skill is a one-shot injected prompt, so over a long
+// session or after compaction the agent can forget a run is active; the harness
+// does not forget. With no active run it adds one routing line instead: a
+// build-shaped request opens with /dev, design questions go through /grill-me.
 //
-// This is the same proven pattern as lexicon-reminder.js in this directory.
+// Cadence (reminder-cadence.js): first prompt, every 20th, after a compaction,
+// and at once when the run's stage changes.
 //
 // Ported from devos-steering.sh. `node {hook}` resolves identically on Mac,
 // bare Windows, and Windows+WSL.
@@ -31,14 +30,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { emitContext, readPayload, shouldRemind } from "./reminder-cadence.js";
 
-function readPayload() {
-  try {
-    return fs.readFileSync(0, "utf-8");
-  } catch {
-    return "";
-  }
-}
 
 /** Append an opt-in breadcrumb so we can confirm the hook fired. */
 function debugLog(message) {
@@ -126,7 +119,7 @@ const IDLE_NUDGE =
   "No DevOS run is active. An open-ended build, change, or refactor request with no workflow named opens with /dev (the Conductor runs /scope first); a question, a one-line fix, or a correction does not. Design questions for the user, after /scope or at any point, go through /grill-me: batched, in its format, never loose in prose.";
 
 function main() {
-  const payload = readPayload();
+  const { raw, data } = readPayload();
 
   // Disable via env var
   if (process.env.CLAUDE_DEVOS_STEERING === "0") return;
@@ -154,7 +147,7 @@ function main() {
 
   // Codex displays UserPromptSubmit additionalContext as transcript noise, so
   // this hook stays quiet there (it is wired claude-code-only in wiring.yaml).
-  const isCodex = /"turn_id"\s*:/.test(payload);
+  const isCodex = /"turn_id"\s*:/.test(raw);
 
   // No active run: one-line routing nudge. The instructions already say a
   // build-shaped request opens with /dev and design questions go through
@@ -164,10 +157,12 @@ function main() {
       debugLog("silent: codex turn_id (no active throughline)");
       return;
     }
+    if (!shouldRemind("devos-idle", data)) {
+      debugLog("silent: idle nudge off-cadence");
+      return;
+    }
     debugLog("fired: idle nudge");
-    process.stdout.write(
-      `${JSON.stringify({ suppressOutput: true, additionalContext: IDLE_NUDGE })}\n`,
-    );
+    emitContext(IDLE_NUDGE);
     return;
   }
 
@@ -186,10 +181,13 @@ function main() {
     return;
   }
 
+  // The counter is keyed on the stage, so a stage change fires at once.
+  if (!shouldRemind(`devos-${slug}-${stage}`.replace(/[^A-Za-z0-9_-]/g, "_"), data)) {
+    debugLog(`silent: ${slug} stage=${stage} off-cadence`);
+    return;
+  }
   debugLog(`fired: ${slug} stage=${stage} next=${next}`);
-  process.stdout.write(
-    `${JSON.stringify({ suppressOutput: true, additionalContext: reminder })}\n`,
-  );
+  emitContext(reminder);
 }
 
 try {

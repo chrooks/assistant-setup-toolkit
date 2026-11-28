@@ -168,10 +168,11 @@ All hooks are Node scripts (`.js`) under `canonical/hooks/`, registered declarat
 
 | Hook | Event | Purpose |
 |------|-------|---------|
-| `lexicon-reminder.js` | UserPromptSubmit | Re-inject the Lexicon + style reminder every turn (Claude-only; disable with `CLAUDE_LEXICON_REMINDER=0` or `touch ~/.claude/.lexicon-reminder.off`) |
-| `quick-recap-reminder.js` | UserPromptSubmit | Nudge the TLDR + completion-status line on work-completing turns |
-| `ship-mode-reminder.js` | UserPromptSubmit | Keep ship-mode posture active without drift |
-| `devos-steering.js` | UserPromptSubmit | Re-anchor an active DevOS Throughline (`.tasks/*/throughline.md`) every turn |
+| `communication-style-reminder.js` | UserPromptSubmit | Repeat the Communication Style section of the instructions on the reminder cadence (Claude-only; disable with `CLAUDE_COMMUNICATION_STYLE_REMINDER=0` or `touch ~/.claude/.communication-style-reminder.off`) |
+| `quick-recap-reminder.js` | UserPromptSubmit | Nudge the TLDR + completion-status line on the reminder cadence |
+| `ship-mode-reminder.js` | UserPromptSubmit | Keep ship-mode posture active without drift, per session |
+| `reminder-cadence.js` | SessionStart | Shared cadence for the reminder hooks (first prompt, every 20th, after compaction); resets counters after a compaction |
+| `devos-steering.js` | UserPromptSubmit | Re-anchor an active DevOS Throughline (`.tasks/*/throughline.md`) on the reminder cadence and on each stage change |
 | `notify-activity.js` | UserPromptSubmit | Stamp session activity so `claude-notify` knows whether you're present |
 | `proxy-guard.js` | PreToolUse (Bash) | Block commands that would print proxy credentials (work machines) |
 | `canonical-sync.js` | PostToolUse | Auto-run the Setup Wizard when `canonical/` changes so installs stay synced (disable with `CANONICAL_SYNC=0` or `touch .canonical-sync.off`) |

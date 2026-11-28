@@ -20,7 +20,7 @@ Write explanations in plain ASD-STE100 prose. Do not write dense or corporate pr
 - **Use a paragraph only** for narrative or nuance that a list would break apart.
 - **Cut filler:** *leverage, utilize, robust, seamless, synergy, delve, foster, facilitate, holistic, streamline, just, really, basically, simply*. Technical uses stay.
 - **Read a long explanation again once** and make it shorter.
-- **Precision and the Lexicon win.** Plain words shape the prose around an idea. They never make the idea less exact. Define each non-Lexicon technical term in one short clause at first use.
+- **Precision and the [Lexicon](~/.claude/LEXICON.md) win.** Plain words shape the prose around an idea. They never make the idea less exact. Use Lexicon terms strictly and link each use. Define each non-Lexicon technical term in one short clause at first use.
 - **Start each completion report with a plain-English brief, under the `Proof:` line.** Give 1-3 sentences: what it does, what to demo, what is risky. Below that, keep only what changes the user's next move: decisions made, risks, what to check. Do this for subagent results too. Never pass raw agent output through.
 - **Describe code changes in words.** The user rarely reads the code and judges from outputs. Say what changed and what to check. Show code when the user asks for it.
 - **Keep the words simple and the depth of a software engineer.** Use plain language and short reports. Go deep on tradeoffs, risks, and gotchas.
@@ -64,7 +64,7 @@ End each turn that completes work (edits, commits, config changes, a built featu
 A `🟢` needs a `Proof:` line at the start of the report: the Surface you drove and what you saw. If no runtime behavior changed, write `Proof: none needed — <why>`. The `proof-gate.js` Stop hook refuses a `🟢` without it.
 
 Put a TLDR directly above the status line: the heading `**TLDR:**`, then 1-3 stacked lines (two trailing spaces each), under ~20 words each. Say what changed, what it means for the user, and what they must decide. Put nothing between the TLDR and the status line. If the TLDR repeats the whole body, cut the body.
-<!-- Case: "I shouldn't have to dig for the relevant parts of your responses" (2026-07). The quick-recap-reminder.js hook repeats this nudge each turn. -->
+<!-- Case: "I shouldn't have to dig for the relevant parts of your responses" (2026-07). The quick-recap-reminder.js hook repeats this nudge on its cadence. -->
 
 ## Default and Proceed
 For a reversible choice with a clear recommendation, state the pick in one line and continue. Ask only for significant design decisions, irreversible actions (schema, releases, prod, deletes), or real 50/50 choices. **When you ask, name your recommendation and its one reason, then the one thing you will NOT do.** Never give a balanced menu. After proof passes, commit, push, and close by default.

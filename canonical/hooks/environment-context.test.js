@@ -29,16 +29,16 @@ function check(name, ok) {
 {
   const out = run({ SSH_CONNECTION: "192.168.1.1 1 192.168.1.2 22", SSH_CLIENT: "" });
   const parsed = JSON.parse(out);
-  check("SSH session mentions SSH", /SSH/i.test(parsed.additionalContext));
-  check("SSH session names the hostname", parsed.additionalContext.includes(os.hostname()));
+  check("SSH session mentions SSH", /SSH/i.test(parsed.hookSpecificOutput.additionalContext));
+  check("SSH session names the hostname", parsed.hookSpecificOutput.additionalContext.includes(os.hostname()));
 }
 
 // (b) no SSH env vars -> local, no SSH language, still names hostname
 {
   const out = run({ SSH_CONNECTION: "", SSH_CLIENT: "" });
   const parsed = JSON.parse(out);
-  check("local session does not mention SSH", !/SSH/i.test(parsed.additionalContext));
-  check("local session names the hostname", parsed.additionalContext.includes(os.hostname()));
+  check("local session does not mention SSH", !/SSH/i.test(parsed.hookSpecificOutput.additionalContext));
+  check("local session names the hostname", parsed.hookSpecificOutput.additionalContext.includes(os.hostname()));
 }
 
 // (c) names the current host's OS label (this suite only runs on one real
@@ -49,7 +49,7 @@ function check(name, ok) {
   const expected = labels[os.platform()] || os.platform();
   const out = run({ SSH_CONNECTION: "", SSH_CLIENT: "" });
   const parsed = JSON.parse(out);
-  check("message names the OS label (" + expected + ")", parsed.additionalContext.includes(expected));
+  check("message names the OS label (" + expected + ")", parsed.hookSpecificOutput.additionalContext.includes(expected));
 }
 
 // (d) always fires — suppressOutput true, valid JSON, every run
@@ -57,7 +57,7 @@ function check(name, ok) {
   const out = run({ SSH_CONNECTION: "", SSH_CLIENT: "" });
   const parsed = JSON.parse(out);
   check("suppressOutput is true", parsed.suppressOutput === true);
-  check("additionalContext is non-empty", typeof parsed.additionalContext === "string" && parsed.additionalContext.length > 0);
+  check("additionalContext is non-empty", typeof parsed.hookSpecificOutput.additionalContext === "string" && parsed.hookSpecificOutput.additionalContext.length > 0);
 }
 
 if (failures === 0) {

@@ -15,7 +15,8 @@ Node, ESM, `.js`. `canonical/hooks/package.json` sets `"type": "module"` for the
 The contract:
 
 - **Input** — the event payload arrives as JSON on stdin. Read it with `fs.readFileSync(0, "utf-8")` and tolerate an empty read.
-- **Output** — write JSON to stdout when the hook has something to say. A `UserPromptSubmit` hook injecting context writes `{ "suppressOutput": true, "additionalContext": "…" }`.
+- **Output** — write JSON to stdout when the hook has something to say. A hook injecting context nests it: `{ "hookSpecificOutput": { "hookEventName": "UserPromptSubmit", "additionalContext": "…" } }` (use the hook's own event name). Claude Code silently drops a flat top-level `additionalContext`; four reminder hooks shipped that way and injected nothing for weeks.
+- **Repeat sparingly.** A reminder that restates the instructions does not fire every prompt. Import `shouldRemind` and `emitContext` from `reminder-cadence.js`: first prompt, every 20th, and after a compaction.
 - **Exit code** — `0` means proceed. From a `PreToolUse` hook, `2` blocks the tool call.
 - **Fail open.** Every early return in an existing hook exits `0`. A hook that throws on unexpected input turns a helpful guard into a broken session. Guard every field access and exit `0` when the payload is not what you expected.
 - **Self-gate.** Exit `0` immediately when the hook has nothing to do — no matching file, no active mode, no relevant env var. A hook fires on every occurrence of its event, so cheap silence is the common path.
@@ -55,7 +56,7 @@ Two things that entry teaches. **Matchers must cover both harnesses' names for t
 
 ### Targets: which to wire
 
-Default to both. The one systematic exception: **Codex renders `UserPromptSubmit` `additionalContext` as visible transcript noise**, so per-turn reminder hooks wire `[claude-code]` only. Five hooks in the file do this. If your hook injects context every turn, follow them and say why in a comment above the entry.
+Default to both. The one systematic exception: **Codex renders `UserPromptSubmit` `additionalContext` as visible transcript noise**, so per-turn reminder hooks wire `[claude-code]` only. The reminder hooks in the file do this. If your hook injects context on prompts, follow them and say why in a comment above the entry.
 
 ## When to write a `.test.js` sibling
 

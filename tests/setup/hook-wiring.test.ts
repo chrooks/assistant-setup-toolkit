@@ -99,13 +99,13 @@ describe("hook-wiring", () => {
       });
     });
 
-    it("keeps the repository lexicon reminder Claude-only", async () => {
+    it("keeps the repository communication-style reminder Claude-only", async () => {
       const entries = await loadWiringManifest(
         path.join(process.cwd(), "canonical", "hooks"),
       );
 
       expect(entries).toContainEqual({
-        file: "lexicon-reminder.js",
+        file: "communication-style-reminder.js",
         event: "UserPromptSubmit",
         targets: ["claude-code"],
       });
