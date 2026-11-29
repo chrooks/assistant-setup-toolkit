@@ -390,52 +390,46 @@ externalSources:
         commands sent as separate prompts; the fetched copy is the flat
         fallback and the only path for Codex.
 
-  - id: archify
-    name: tt-a1i — archify
-    kind: skill
-    url: https://github.com/tt-a1i/archify/tree/main/archify
-    commit: 9e35d2b0b39b155553ba9fcfe0b4f2a5198dd993
+  - id: diagram-design
+    name: Cathryn Lavery — diagram-design
+    kind: plugin
+    url: https://github.com/cathrynlavery/diagram-design
+    commit: 795eec47fd376e5dda0b9e056a49520060cd2f13
     default: true
+    exclude:
+      - doctor
     targets:
       - claude-code
       - codex-cli
     notes:
       - >-
-        Architecture, workflow, sequence, data-flow, and lifecycle diagrams as
-        self-contained HTML with inline SVG, light/dark themes, optional motion,
-        and PNG/SVG/WebM export. Also converts pasted Mermaid.
+        Editorial diagrams and charts as one static HTML + inline SVG file, 52
+        types (architecture, sequence, state, ER, Gantt, Wardley, journey, bar,
+        line, scatter, Sankey, treemap, heatmap and more). /diagram html and
+        /figure html both delegate here as of 2026-11-29; archify and the
+        Observable Plot figure template were removed in the same change.
+        Disabling this group leaves both html modes with no renderer.
       - >-
-        /diagram html delegates to this Skill as of 2026-08-27 — disabling this
-        group leaves that mode with only its vis-network fallback, which is
-        scoped to roadmap/er/mindmap kinds, reader-draggable nodes, and authored
-        per-node prose. /diagram md is unaffected. /visualize routes here
-        through /diagram html; the picker names the case.
+        Installed as a flat pinned copy, not the native marketplace plugin.
+        The marketplace follows upstream tip, and upstream ships near-daily
+        (v2.6.181 at pin time), so the pin is the review point. The flat copy
+        still lands the slash commands in the Claude home commands/ dir, and
+        their ../skills/diagram-design/ links resolve there. Codex gets the
+        skill only.
       - >-
-        Chosen head to head on the same 12-node architecture. It blocked a
-        layout that would have rendered node text at 3.3px on a laptop and
-        flagged 14 findings across 5 rounds; the vis-network path shipped a
-        clipped zone label and a struck-through edge label on identical content
-        and reported nothing.
+        The doctor command is excluded because it shadows Claude Code's
+        built-in /doctor. Ask for diagram-design diagnostics in plain words
+        instead; the skill reads references/doctor.md itself.
       - >-
-        Earns its keep through the validator, not the renderer — the skill
-        writes a typed JSON spec, then validate and deliver gate the artifact
-        on a 9-check showcase pass, so a bad diagram fails loudly rather than
-        shipping crooked. That gate is the thing /diagram has no answer for.
+        Output is static (no JavaScript, no pan or drag) by choice, traded for
+        visual quality and the brand system. Shipped jet-black and tangerine
+        skin is the accepted default; answer (e) keep default at the
+        first-run style-guide gate. Named brand profiles live under
+        ~/.diagram-design/profiles/ when a client look is wanted.
       - >-
-        Zero-install — bin/archify.mjs runs on plain Node 18+; ajv, parse5, and
-        saxes are devDependencies for the repo's own tests, never the render
-        path. Verified by running validate against a bundled example with no
-        node_modules present.
+        PNG and PDF export need Python Playwright plus Chromium on the machine;
+        SVG export and rendering need nothing. Fonts load from Google Fonts
+        unless the style guide font source is set to system.
       - >-
-        Heavy for a single skill: 166 files, 6.6MB, most of it examples/ and
-        test/. The SKILL.md reads schemas/ and examples/ on the authoring path
-        so neither can be dropped, and exclude only applies to a skill-pack.
-      - >-
-        Scoped to the archify/ subdirectory; the repo root is docs, product
-        write-ups, and CI. MIT, and itself based on
-        Cocoon-AI/architecture-diagram-generator.
-      - >-
-        Optional Chrome use is local only — visual-check drives headless
-        Chrome over a loopback DevTools socket for containment screenshots, and
-        preview serves on 127.0.0.1. The single outbound fetch is brand-mark
-        capture, which runs only from an explicit user-supplied URL.
+        MIT. 326 files, 6.4MB in skills/diagram-design; the repo-root scripts/
+        are upstream CI and are not fetched.

@@ -149,7 +149,7 @@ python3 scripts/backlog-graph.py [owner/repo] --open    # scripts/ sits next to 
 1. It reads every open issue through `gh`: title, URL, milestone, labels, open blockers, parent, sub-issues. It never writes to GitHub. It is GitHub-only: on a Plane repo it reads the GitHub twins, which carry state, labels, and parents but not blockers yet.
 2. One node per open issue. Red = blocked (an open blocker, or the `blocked` label). Amber = `needs-decision` or `needs-scope`. Green = ready.
 3. Solid edge = blocker → blocked. Dashed edge = parent → sub-issue. Edges to closed issues are dropped.
-4. It builds the page with the diagram skill's `build-diagram.py` and writes `<cwd>/.exports/backlog/<repo>.html`. Add `.exports/` to the repo's `.gitignore` if missing.
+4. It builds the page with `scripts/build-diagram.py` (vendored vis-network) and writes `<cwd>/.exports/backlog/<repo>.html`. Add `.exports/` to the repo's `.gitignore` if missing.
 5. `--open` opens the page as a tab in Orca's embedded browser, scoped to the repo's worktree. Without the `orca` CLI, give the printed path.
 6. Click a node for status, labels, milestone, and link. Double-click opens the issue on GitHub.
 

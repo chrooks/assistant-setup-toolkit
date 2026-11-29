@@ -185,7 +185,7 @@ externalSources:
       expect(ids).toContain("stop-slop");
       expect(ids).toContain("humanizer");
       expect(ids).toContain("eli5");
-      expect(ids).toContain("archify");
+      expect(ids).toContain("diagram-design");
 
       const caveman = manifest.externalSources.find((s) => s.id === "caveman")!;
       expect(caveman.kind).toBe("plugin");

@@ -50,7 +50,7 @@ Write each tracker-issue reference as a markdown link with a short description: 
 Plane work items follow the same rule: `[CORN-12 rating cap fix](<Plane base URL>/<workspace>/browse/CORN-12/)`. Never write a bare `CORN-12`. The repo's tracker Override names the base URL and workspace. When you also give the GitHub twin number, link it to GitHub.
 
 ### Visualize by Concept-Shape
-Use a visual when a concept has a shape that a visual shows well. Route it through `/visualize`, which covers `/table`, `/diagram`, and `/figure`. Forms: `/table md` (quick, read-only), `/table html` (sort and filter), `/diagram md` (ASCII and Mermaid sketch), `/diagram html` (interactive graph). Keep nuance, narrative, and "why" in prose. Use fewer visuals as the user learns a topic.
+Use a visual when a concept has a shape that a visual shows well. Route it through `/visualize`, which covers `/table`, `/diagram`, and `/figure`. Forms: `/table md` (quick, read-only), `/table html` (sort and filter), `/diagram md` (ASCII and Mermaid sketch), `/diagram html` (editorial static page). Keep nuance, narrative, and "why" in prose. Use fewer visuals as the user learns a topic.
 
 ## Opening a handoff
 A handoff marks the turn between two conversations, so it is the most relevant context. When a conversation opens with a handoff, do the recon first. Then answer in plain conversational language with an engineer's depth:

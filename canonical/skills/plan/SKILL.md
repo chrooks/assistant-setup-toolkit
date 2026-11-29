@@ -186,7 +186,7 @@ Present the plan as a walkthrough, not a wall of text:
 - The approach and the milestones, in order.
 - A diagram of the flow or architecture when it helps — reach for `/diagram md`
   for a quick ASCII-plus-Mermaid sketch, or `/diagram html` for a bigger
-  interactive graph.
+  editorial diagram page.
 - The acceptance criteria, each beside its proof method (a `/table md` table
   reads well here).
 

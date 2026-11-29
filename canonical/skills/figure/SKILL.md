@@ -1,10 +1,10 @@
 ---
 name: figure
-description: "Render data as a chart/figure — `/figure md` for a quick inline ASCII bar/sparkline, `/figure html` for a real interactive D3 figure (Observable Plot, hover tooltips, color legend). Use when showing a dataset as a chart in chat (a la /table and /diagram), OR when building chart components in frontend code — there it writes bespoke raw D3. The dataviz-craft sibling of /impeccable: honest axes, deliberate visual encoding, color-for-data not decoration, no chartjunk. Reach for it for trends, comparisons, distributions, rankings, parts-of-whole, correlations."
+description: "Render data as a chart/figure — `/figure md` for a quick inline ASCII bar/sparkline, `/figure html` for an editorial static HTML + SVG chart (delegates to the diagram-design Skill). Use when showing a dataset as a chart in chat (a la /table and /diagram), OR when building chart components in frontend code — there it writes bespoke raw D3. The dataviz-craft sibling of /impeccable: honest axes, deliberate visual encoding, color-for-data not decoration, no chartjunk. Reach for it for trends, comparisons, distributions, rankings, parts-of-whole, correlations."
 argument-hint: "[md|html] [chart-type] <what to chart, or the data>"
 ---
 
-# /figure — Data Visualization Craft + D3 Renderer
+# /figure — Data Visualization Craft + Chart Renderer
 
 The dataviz counterpart to `/impeccable`. `/impeccable` makes interfaces excellent; `/figure`
 makes a *chart* excellent — then renders it. One skill, two render modes, plus a frontend-code mode.
@@ -18,10 +18,11 @@ is just the delivery.
 ```
 /figure            <what>   → pick the mode by judgment (see below)
 /figure md         <what>   → inline ASCII bars/sparkline in chat
-/figure html       <what>   → real interactive D3 figure in the browser
+/figure html       <what>   → call the diagram-design Skill (see below)
 ```
 
-You may name a `chart-type` after the mode: `bar`, `barh`, `line`, `area`, `dot`/`scatter`.
+You may name a `chart-type` after the mode: `bar`, `barh`, `line`, `area`, `dot`/`scatter`,
+or any chart type diagram-design draws (heatmap, treemap, Sankey, waterfall, radar, and more).
 The type drives the encoding, not a separate tool.
 
 ## The Craft Layer (do this BEFORE rendering, every time)
@@ -34,7 +35,7 @@ Pick the encoding from the *question*, not the data shape. The shape a chart car
 | Compare values across categories | `bar` (vertical) / `barh` (long labels, many categories) |
 | Rank items | `barh`, sorted |
 | Relationship between two numbers | `dot`/`scatter` |
-| Distribution of one number | histogram (raw `plot` spec) |
+| Distribution of one number | histogram (a bar chart over bins) |
 
 Non-negotiable craft rules (these are the whole point of the skill):
 
@@ -72,49 +73,27 @@ Conventions: full block `█`, partial `▏▎▍▌▋▊▉` for the last cell
 real value at the end of each bar. For a time series, a unicode sparkline `▁▂▃▄▅▆▇█` is fine.
 If the data isn't a clean 1-D ranking, say so and switch to `html`.
 
-## `html` Mode — Interactive D3 Figure
+## `html` Mode — call the diagram-design Skill
 
-The template at [`templates/figure-template.html`](templates/figure-template.html) loads
-**Observable Plot** (D3 by the same author — the concise grammar over D3 scales/axes) plus D3
-itself from CDN. It gives axes, a color legend, and hover tooltips for free.
+**Apply the craft layer first, then call the Skill tool with "diagram-design"** and hand it
+the data, the chosen chart type, the sort, and the axis baseline. It owns the SVG, the style
+guide, and its own checks; do not restate its contract here.
 
-### Steps
+- **Static by design.** One HTML file with inline SVG and no JavaScript: no hover tooltips.
+  Put the exact values the reader needs in direct labels or a `/table` beside the chart.
+  Accepted 2026-11-29.
+- **Chart types** it covers: bar and dumbbell, line (slopegraph, ridgeline, streamgraph,
+  bump), scatter (bubble, beeswarm, box plot), heatmap, treemap and marimekko, Sankey,
+  waterfall, radar, polar, unit grid, pyramid/funnel. A histogram → a bar chart over bins.
+- **Style.** The shipped skin is the chosen default; answer **(e) keep default** at its
+  first-run style-guide gate unless the user names a brand.
+- **Output.** Write to `<cwd>/.exports/figure/<slug>.html`, open it (`xdg-open` Linux,
+  `open` macOS), and report the path. `/export-diagram` adds SVG or PNG (PNG needs Playwright).
+- `.exports/` is the shared generated-output root for visual skills (`table/`, `diagram/`,
+  `figure/`). If the project does not ignore it, add `.exports/` to its `.gitignore`.
 
-1. **Apply the craft layer** — choose the type, sort, decide the axis baseline, pick whether a
-   color series is warranted.
-2. **Shape the spec** (JSON-friendly, the common path):
-   ```json
-   {
-     "title": "Revenue by month",
-     "subtitle": "FY25, USD",
-     "type": "line",
-     "data": [{ "month": "Jan", "revenue": 100, "region": "NA" }],
-     "x": "month",
-     "y": "revenue",
-     "series": "region",
-     "options": { "marginLeft": 60, "y": { "grid": true } }
-   }
-   ```
-   For anything the high-level shape can't express (histograms, multi-mark overlays, custom
-   scales), use the raw escape hatch: `{ "title", "plot": { ...PlotOptions, "marks": [{ "mark": "rectY", "data": [...], "options": {...} }] } }`.
-3. **Run the fill script** (lives in `scripts/`, siblings `templates/`):
-   ```bash
-   python3 scripts/build-figure.py spec.json     # or: build-figure.py spec.json out.html
-   ```
-   It injects the spec, escapes `</script>` in the data, HTML-escapes the title, writes to
-   `<cwd>/.exports/figure/<slug>.html`, and prints the absolute path.
-4. **Open** the printed path: `xdg-open "<path>"` on Linux (`open` macOS, `start` Windows), and report it.
-
-### Notes
-
-- Use the script, not a hand-rolled fill — it is the tested path
-  (`tests/setup/skill-html-fill.test.ts`) that guarantees the `</script>` escaping.
-- `.exports/` is the shared generated-output root for visual skills (`table/`,
-  `diagram/`, `figure/`). If the project does not ignore it, add `.exports/` to
-  its `.gitignore` — one entry covers every visual skill.
-- Plot is loaded from CDN (needs internet when opening). To vendor it offline, drop the UMD
-  bundles into a `vendor/` sibling and inline them like `/diagram` — add that only if you
-  actually need offline figures.
+diagram-design is a **fetched External Source**. If it is missing, re-enable the
+`diagram-design` entry in `manifests/install.yaml` and re-run the wizard.
 
 ## Frontend Mode — Bespoke raw D3 in a repo
 
@@ -129,7 +108,7 @@ boilerplate — but reach for raw D3 the moment you need bespoke interaction, la
 
 ## Behavior
 
-- No confirmation prompts. `/figure md X` → ASCII sketch immediately. `/figure html X` → build, open, report path.
+- No confirmation prompts. `/figure md X` → ASCII sketch immediately. `/figure html X` → craft layer, diagram-design, open, report path.
 - This skill renders the data you give it (or data already in context). It does not go fetch a dataset for you.
 - Reach for `/figure` proactively when a number-story would land better as a chart than a `/table` —
   a trend, a comparison, a correlation, a ranking, a distribution.

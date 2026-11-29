@@ -5,8 +5,8 @@ Usage:
     python3 backlog-graph.py [owner/repo] [--open]
 
 Reads open issues with `gh api graphql` (blocked-by links, parent/sub-issue links,
-labels, milestone), shapes them into the /diagram model, and builds the HTML with the
-sibling diagram skill's build-diagram.py. Writes <cwd>/.exports/backlog/<repo>.html
+labels, milestone), shapes them into a nodes-and-edges model, and builds the HTML with the
+sibling build-diagram.py (vendored vis-network). Writes <cwd>/.exports/backlog/<repo>.html
 and prints the absolute path. `--open` opens it in Orca's embedded browser when the
 `orca` CLI is on PATH.
 
@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BUILD_SCRIPT = Path(__file__).resolve().parent.parent.parent / "diagram" / "scripts" / "build-diagram.py"
+BUILD_SCRIPT = Path(__file__).resolve().parent / "build-diagram.py"
 PAGE_SIZE = 100
 MAX_PAGES = 5  # ponytail: 500 open issues is plenty; paginate further if a repo ever needs it
 LABEL_WAIT = {"needs-decision", "needs-scope"}
