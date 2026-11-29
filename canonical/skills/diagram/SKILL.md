@@ -91,7 +91,10 @@ contract here; it owns type choice, layout rules, the style guide, and its own c
   a saved profile.
 - **Output.** Write to `<cwd>/.exports/diagram/<slug>.html` unless the user names a home,
   then open the path (`xdg-open` Linux, `open` macOS) and report it. `/export-diagram` adds
-  SVG, PNG, or PDF next to it; PNG and PDF need Python Playwright.
+  SVG, PNG, or PDF next to it. PNG and PDF need Python Playwright; when `import playwright`
+  fails, run the helper as `uv run --no-project --with playwright==<v> python -I <script> …`,
+  where `<v>` is the release whose browser build is already in `~/.cache/ms-playwright`
+  (1.62.0 → build 1234). No install, no browser download.
 - **Imports.** A Mermaid, draw.io, Excalidraw, or PlantUML source → `/import-mermaid`,
   `/import-drawio`, `/import-excalidraw`, or `/import-plantuml`.
 

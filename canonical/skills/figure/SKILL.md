@@ -88,7 +88,7 @@ guide, and its own checks; do not restate its contract here.
 - **Style.** The shipped skin is the chosen default; answer **(e) keep default** at its
   first-run style-guide gate unless the user names a brand.
 - **Output.** Write to `<cwd>/.exports/figure/<slug>.html`, open it (`xdg-open` Linux,
-  `open` macOS), and report the path. `/export-diagram` adds SVG or PNG (PNG needs Playwright).
+  `open` macOS), and report the path. `/export-diagram` adds SVG or PNG (PNG needs Python Playwright; see the `uv run` recipe in `/diagram`).
 - `.exports/` is the shared generated-output root for visual skills (`table/`, `diagram/`,
   `figure/`). If the project does not ignore it, add `.exports/` to its `.gitignore`.
 

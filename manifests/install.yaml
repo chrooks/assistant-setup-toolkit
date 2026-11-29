@@ -427,8 +427,10 @@ externalSources:
         first-run style-guide gate. Named brand profiles live under
         ~/.diagram-design/profiles/ when a client look is wanted.
       - >-
-        PNG and PDF export need Python Playwright plus Chromium on the machine;
-        SVG export and rendering need nothing. Fonts load from Google Fonts
+        PNG and PDF export need Python Playwright plus Chromium. No install is
+        needed where Node Playwright already cached browsers; run the helper
+        through uv run --with playwright pinned to the cached build (recipe in
+        /diagram). SVG export and rendering need nothing. Fonts load from Google Fonts
         unless the style guide font source is set to system.
       - >-
         MIT. 326 files, 6.4MB in skills/diagram-design; the repo-root scripts/
