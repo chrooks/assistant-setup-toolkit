@@ -1,6 +1,6 @@
 ---
 name: diagram
-description: "Render a diagram — `/diagram md` for an in-chat ASCII sketch plus an auto-rendered Mermaid picture, `/diagram html` for an editorial static HTML + SVG diagram (delegates to the diagram-design Skill). Use when explaining architecture, a pipeline, a user flow, a sequence, a state machine, or any nodes-and-edges structure, especially when bringing the user along on something they are not yet deep in."
+description: "Render a diagram — `/diagram html` (the default) for an editorial static HTML + SVG diagram via the diagram-design Skill, `/diagram md` for an in-chat ASCII sketch plus a Mermaid picture. Use when explaining architecture, a pipeline, a user flow, a sequence, a state machine, or any nodes-and-edges structure, especially when bringing the user along on something they are not yet deep in."
 argument-hint: "[md|html] [kind] <what to diagram>"
 ---
 
@@ -13,7 +13,7 @@ built artifact someone else can open.
 ## Invocation
 
 ```
-/diagram            <what>   → pick the fidelity by judgment (see below)
+/diagram            <what>   → html (the default; see below)
 /diagram md         <what>   → ASCII in chat + auto-rendered Mermaid picture
 /diagram html       <what>   → call the diagram-design Skill (see below)
 ```
@@ -47,10 +47,10 @@ does **not** — it picks a type and authors its own SVG.
 
 ## Mode Selection (bare `/diagram`)
 
-Default to **`md`** — it lands in the conversation, and most diagrams should stay there.
-Choose **`html`** when the diagram will outlive the conversation: it goes in a README, a
-review, a handoff, or a doc someone reads later. When unsure, do `md` and offer the `html`
-upgrade in one line.
+Default to **`html`** — the diagram-design page is the user's chosen default
+(2026-11-29: "use diagram-design by default"). Choose **`md`** only when the user names it,
+or when a calling Skill asks for an in-chat sketch by name (e.g. `/wym`'s sandwich). After an
+`html` build, also give a short ASCII outline in chat so the shape lands without opening a file.
 
 ## `md` Mode — ASCII in chat + Mermaid picture
 
@@ -135,5 +135,5 @@ Some diagrams are durable project surfaces — an architecture map that tracks r
 - This skill is for *communicating structure*. It does not analyze a codebase for you —
   it renders the model you give it. (For deep code-graph extraction, that is a different
   job; this is the lightweight "show me what we're building" view.)
-- Reach for `/diagram md` proactively when explaining architecture, a pipeline, a user
+- Reach for `/diagram` (html by default) proactively when explaining architecture, a pipeline, a user
   flow, or a sequence — especially when the user is working on something they are not yet deep in.
