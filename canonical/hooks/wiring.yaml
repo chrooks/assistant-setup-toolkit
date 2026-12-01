@@ -185,3 +185,23 @@ hooks:
     event: SessionStart
     targets: [claude-code]
     timeoutSec: 90
+  # Impeccable design detector — the enforcement half of "/impeccable for all
+  # frontend and UI work". Wraps the Impeccable skill's own `hook` verb so the
+  # per-edit anti-pattern scan runs in every project without the per-repo
+  # `/impeccable hooks on` step. Pass-through: payload in, findings out; the
+  # design logic stays upstream. Silent where the skill is not installed.
+  # Events mirror upstream's Claude manifest: SessionStart (session identity
+  # for finding attribution), PostToolUse on edits (the scan), Stop (the deeper
+  # end-of-turn pass, 30s budget). Codex gets PostToolUse only, as upstream
+  # does; its edit tool is apply_patch.
+  - file: impeccable-detector.js
+    event: SessionStart
+    targets: [claude-code]
+  - file: impeccable-detector.js
+    event: PostToolUse
+    matcher: "Edit|Write|apply_patch"
+    targets: [claude-code, codex-cli]
+  - file: impeccable-detector.js
+    event: Stop
+    targets: [claude-code]
+    timeoutSec: 30
