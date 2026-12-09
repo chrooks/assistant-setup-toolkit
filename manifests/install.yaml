@@ -435,3 +435,22 @@ externalSources:
       - >-
         MIT. 326 files, 6.4MB in skills/diagram-design; the repo-root scripts/
         are upstream CI and are not fetched.
+
+  - id: i-have-adhd
+    name: ayghri — i-have-adhd
+    kind: skill
+    url: https://github.com/ayghri/i-have-adhd/tree/main/skills/i-have-adhd
+    commit: e32d02007cdb317887b52327ea66da0cc9c7a319
+    default: true
+    targets:
+      - claude-code
+      - codex-cli
+    notes:
+      - >-
+        Source of the core Communication Style rules in canonical/INSTRUCTIONS.md,
+        merged 2026-12-09 with local edits (Proof/TLDR/status, Lexicon links, label
+        glosses, issue links kept; ASD-STE100 dropped). The always-on copy lives in
+        the instructions; this entry installs the opt-in /i-have-adhd skill and
+        lets npm run pins flag upstream changes to port by hand.
+      - >-
+        MIT. One file, skills/i-have-adhd/SKILL.md.

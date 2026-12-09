@@ -159,7 +159,7 @@ externalSources:
 
       expect(manifest.version).toBe(1);
       // All sources tracked in manifests/install.yaml
-      expect(manifest.externalSources).toHaveLength(18);
+      expect(manifest.externalSources).toHaveLength(19);
 
       // Verify key IDs exist
       const ids = manifest.externalSources.map((s) => s.id);
@@ -186,6 +186,7 @@ externalSources:
       expect(ids).toContain("humanizer");
       expect(ids).toContain("eli5");
       expect(ids).toContain("diagram-design");
+      expect(ids).toContain("i-have-adhd");
 
       const caveman = manifest.externalSources.find((s) => s.id === "caveman")!;
       expect(caveman.kind).toBe("plugin");
