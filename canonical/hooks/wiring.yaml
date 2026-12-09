@@ -34,7 +34,7 @@ version: 1
 
 hooks:
   # Communication-style reminder — repeats the Communication Style section of
-  # the installed instructions (ASD-STE100 included). Like every reminder hook
+  # the installed instructions (subsections included). Like every reminder hook
   # below, it fires on the reminder-cadence.js schedule: first prompt, every
   # 20th, and after a compaction. Claude-only: Codex shows additionalContext
   # as transcript noise.

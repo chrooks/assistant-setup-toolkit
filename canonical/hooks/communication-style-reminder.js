@@ -3,7 +3,7 @@
 //
 // Repeats the "Communication Style" section of the installed instructions
 // (~/.claude/CLAUDE.md, projected from canonical/INSTRUCTIONS.md) — including
-// its ASD-STE100, issue-reference, and visualize subsections. The section is
+// its issue-reference and visualize subsections. The section is
 // read at run time, so the instructions stay the single source of truth.
 //
 // Cadence (reminder-cadence.js): the first prompt of a session, every 20th

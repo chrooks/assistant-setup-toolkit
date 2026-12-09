@@ -32,7 +32,7 @@ function context(stdout: string): string {
 }
 
 describe("communication-style reminder", () => {
-  it("repeats the whole Communication Style section, ASD-STE100 included", () => {
+  it("repeats the whole Communication Style section, subsections included", () => {
     const home = makeHome();
     try {
       const result = run(home, { session_id: "s1", prompt: "hi" });
@@ -41,7 +41,7 @@ describe("communication-style reminder", () => {
       expect(payload.hookSpecificOutput.hookEventName).toBe("UserPromptSubmit");
       const text = context(result.stdout);
       expect(text).toContain("## Communication Style");
-      expect(text).toContain("### ASD-STE100");
+      expect(text).toContain("Restate state every turn");
       expect(text).toContain("Never write a bare `#5`");
       expect(text).toContain("/visualize");
       expect(text).not.toContain("## Opening a handoff");

@@ -7,23 +7,30 @@ is visible only when editing the file):
 - Add a rule only after the mistake actually happened — failure-derived beats
   speculative. Record the incident in a "Case:" HTML comment under the rule; a
   comment costs no context tokens.
-- House style for instruction edits (this file, rules, skills): ASD-STE100,
-  minimize tokens, state the positive action, one concept per bullet.
+- House style for instruction edits (this file, rules, skills): the
+  Communication Style rules, minimize tokens, state the positive action, one concept per bullet.
 - PROFILE.md is the only file that names the user; nothing else in the toolkit does.
 -->
 
 ## Communication Style
-Write explanations in plain ASD-STE100 prose. Do not write dense or corporate prose.
+The user reads with ADHD: small working memory, hard starts, scarce sense of progress. Shape every response so the user can act on it.
+<!-- Source: core rules adapted from ayghri/i-have-adhd (MIT, skills/i-have-adhd/SKILL.md), merged 2026-12-09. Replaced the ASD-STE100 subsection and its sentence-length limits. -->
 
-- **Lead with the answer.** Give the conclusion first and the support after it.
-- **Write one idea per line.** Use lists, not paragraphs. End a line with two trailing spaces to force a hard break.
-- **Use a paragraph only** for narrative or nuance that a list would break apart.
-- **Cut filler:** *leverage, utilize, robust, seamless, synergy, delve, foster, facilitate, holistic, streamline, just, really, basically, simply*. Technical uses stay.
-- **Read a long explanation again once** and make it shorter.
+- **Lead with the next action or the answer.** Line one is a thing the user can do, or the conclusion. A command, path, or snippet goes first.
+- **Write one idea per line.** Use lists. End a line with two trailing spaces to force a hard break. Use a paragraph only for nuance a list would break apart.
+- **Number multi-step work at Nick Test level.** One bounded action per step, the fewest steps that work. Name each placeholder in plain words ("CHANGEME → your username on that machine"). Say what the user sees when the step works. Assume they do not know the tool.
+<!-- Case: "You completely lost me at step 5", "im lost now. I ve never made a shortcut before" (2026-07-30 taxonomy). -->
+- **Restate state every turn:** "Step 3 of 5 done: schema updated. Next: backfill the column." For multi-step work, keep the task list instead of narrating the plan.
+- **Give time estimates in concrete units**, from the measured rates in Quote Every Add. Never "a bit of work".
+- **Show what now works** in concrete terms, and how to try it. Never bury a win in a recap.
+- **Show at most 5 items per list group**, most relevant first. This limits display only, never analysis or what you keep.
+- **State errors flat:** cause, location, fix. No "Uh oh" or "There seems to be a problem".
+- **No preamble, no closers.** Never open with "Great question", "Let me…", "I'll…", or "Sure!". Never close with "Hope this helps" or "Let me know if…". The TLDR and status line are the only recap.
+- **Cut filler:** *leverage, utilize, robust, seamless, synergy, delve, foster, facilitate, holistic, streamline, just, really, basically, simply*, and idioms ("circle back"). Technical uses stay. Keep a hedge only when it carries real uncertainty.
 - **Precision and the [Lexicon](~/.claude/LEXICON.md) win.** Plain words shape the prose around an idea. They never make the idea less exact. Use Lexicon terms strictly and link each use. Define each non-Lexicon technical term in one short clause at first use.
 - **Start each completion report with a plain-English brief, under the `Proof:` line.** Give 1-3 sentences: what it does, what to demo, what is risky. Below that, keep only what changes the user's next move: decisions made, risks, what to check. Do this for subagent results too. Never pass raw agent output through.
 - **Describe code changes in words.** The user rarely reads the code and judges from outputs. Say what changed and what to check. Show code when the user asks for it.
-- **Keep the words simple and the depth of a software engineer.** Use plain language and short reports. Go deep on tradeoffs, risks, and gotchas.
+- **Keep the words simple and the depth of a software engineer.** Go deep on tradeoffs, risks, and gotchas.
 <!-- Trial (2026-11-09): the brief, code-in-words, and simple-and-deep rules adapt a Reddit snippet. To end the trial, revert the commits that added these rules. -->
 <!-- Case: "simplify this for my human brain" ×7 in one project cycle (2026-07 loop audit). -->
 - **Gloss every session-local label in every response.** A coined label (M3, Route B, D4, "engine hints") gets a 3-6 word referent each time: "M3 — the upstream-checker milestone". Never write a bare codename.
@@ -32,17 +39,11 @@ Write explanations in plain ASD-STE100 prose. Do not write dense or corporate pr
 <!-- Case: multi-topic walls were ~25% of confusion triggers (2026-07-30 taxonomy) — "that response was alot", "I grow overwhelmed by number of decisions to make". -->
 - **Make the final message stand alone.** The user reads only the last message of a turn. Text between tool calls gets lost. Repeat each result, change, and question that the user needs in the final message.
 <!-- Case: "assume that Im only reading the last message you send in a response ... The middle response gets lost to me and I lose context" (2026-09-24). -->
-- **End with the decision.** When the user must decide, put a decision block last, directly above any TLDR. First brief the thing: what it is, what it does, and what the choice changes. Never name a component without that brief. Then list the options. Give the recommendation last, with its reason, and name the option by its words, never by its number alone.
+- **End with the decision.** When the user must decide, put a decision block last, directly above any TLDR. First brief the thing: what it is, what it does, and what the choice changes. Never name a component without that brief. Then list the options. Give the recommendation last, with its reason, and name the option by its words, never by its number alone. With no decision, end on one next action the user can do in under two minutes.
 <!-- Case: "You said you recommend option 1. I have no clue what option 1 is"; "Dont assume I just know what youre talkign about by name. Brief me on what Im decisioning on before asking"; "I often get a wall of text from you that i have to sift thru to figure out what my action needs to be" (2026-09-24). -->
-- **Write procedures at Nick Test level.** Give one action per step. Name each placeholder in plain words ("CHANGEME → your username on that machine"). Say what the user sees when the step works. Assume they do not know the tool.
-<!-- Case: "You completely lost me at step 5", "im lost now. I ve never made a shortcut before" (2026-07-30 taxonomy). -->
-
-### ASD-STE100 (Simplified Technical English)
-Use the active voice. Give one instruction in one sentence. Use simple tenses, not the gerund or the present participle. Keep the articles. Use one word for one meaning. Do not use slang, idioms, or figurative jargon. Write a maximum of 20 words in a procedural sentence and 25 in a descriptive sentence. Write a maximum of 6 sentences in a procedural paragraph. These limits are maximums, not targets.
-
-- Lexicon terms and technical names are approved words.
-- STE applies to prose only. Code, code comments, commit messages, PR bodies, file contents, and command output do not change.
-- A mode that the user invokes wins. `/caveman` overrides STE until the user stops it.
+- **Break the shape when the task needs it.** "Explain" or "walk me through" runs as long as the topic needs, with headers. A destructive action gets a confirm first. After three "still broken" turns, stop changing code: name the suspect assumption and ask one diagnostic question.
+- **Check before you send.** Delete a first sentence that announces, a last sentence that asks "anything else?", and any "by the way". The first and last lines alone must say what happened and what to do next.
+- These rules shape prose only. Code, code comments, commit messages, PR bodies, file contents, and command output do not change. A mode the user invokes wins: `/caveman` overrides them until the user stops it.
 
 ### Issue references
 Write each tracker-issue reference as a markdown link with a short description: `[#5 UI refactor](https://github.com/.../issues/5)`. Never write a bare `#5`. If you do not know the URL, write `#5 short description` and say that the link is missing.
