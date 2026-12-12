@@ -68,6 +68,13 @@ const WORKFLOW_OPT_IN = /\bultracode\b|\b(use|run|start) (a |the )?workflow\b|fa
 const LONG_CONTEXT_MODEL = /\[1m\]|-1m\b/i;
 const API_KEY_OK = /api key ok/i;
 // Same shape as proof-gate.js: 🟢 opens the last line, markers allowed in front.
+// Under Orca the assistant can start the fresh session itself: offer that
+// instead of handing the user a /handoff to copy.
+const IN_ORCA = Boolean(process.env.ORCA_AGENT_SESSION_ID);
+const ORCA_LAUNCH =
+  `Under Orca, offer to start it for them instead of asking them to copy a /handoff: ` +
+  `write the handoff prompt, then on their yes run \`orca agent launch --agent claude --worktree current --prompt "<handoff>" --focus\` ` +
+  `and report the launch.`;
 const GREEN_STATUS = /^[\s>*_-]*🟢/u;
 
 /** True when this process would bill an API key instead of the subscription. */
@@ -238,7 +245,7 @@ function onPrompt(payload) {
       reason:
         `Cost guard: this session's context is ${fmt(tokens)} tokens. ` +
         `Every reply re-reads all of it, so each turn now costs more than a whole small session. ` +
-        `Hand off now (Orca: "Hand Off to Another Agent", or /handoff then /clear) and continue in a fresh session. ` +
+        (IN_ORCA ? `Hand off now. ${ORCA_LAUNCH} ` : `Hand off now (/handoff then /clear) and continue in a fresh session. `) +
         `Nothing is lost: background commands keep running and write to their output files, and the new session can watch the same file or table. ` +
         `To send this one prompt anyway, add the words "cost guard override" to it.`,
       hookSpecificOutput: { hookEventName: "UserPromptSubmit", suppressOriginalPrompt: false },
@@ -257,13 +264,14 @@ function onPrompt(payload) {
     notes.push(
       `The last turn closed a unit of work (🟢). One task per session: this prompt is a new scope only if it is outside the scope this session was opened for (its handoff or first request) ` +
         `and does not correct, prove, or commit what just shipped. A 🟢 on a side task does not close the session. ` +
-        `New scope: do not start it here. Tell the user in one line, write the /handoff for it, and stop; they continue in a fresh session (Orca: "Hand Off to Another Agent"). ` +
+        `New scope: do not start it here. Tell the user in one line, write the /handoff for it, and stop; they continue in a fresh session. ` +
+        (IN_ORCA ? `${ORCA_LAUNCH} ` : "") +
         `Same scope, or the user says "same scope": continue and say nothing about it.`,
     );
   }
   if (ageHours >= MAX_SESSION_HOURS) {
     notes.push(
-      `This session is ${Math.round(ageHours)} hours old. Long-lived sessions are how the Cornerstone overrun happened. Recommend /handoff and a fresh session.`,
+      `This session is ${Math.round(ageHours)} hours old. Long-lived sessions are how the Cornerstone overrun happened. Recommend /handoff and a fresh session.` + (IN_ORCA ? ` ${ORCA_LAUNCH}` : ""),
     );
   }
   if (LONG_CONTEXT_MODEL.test(model)) {

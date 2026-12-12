@@ -133,6 +133,17 @@ function fresh() {
   assert.match(runApi({ ...base, transcript_path: apiGreen }, home).json.hookSpecificOutput.additionalContext, /closed a unit of work/, "API-billed fires too");
 }
 
+// Under Orca the scope note offers to launch the fresh session; outside Orca it never mentions Orca.
+{
+  const home = fresh();
+  const base = { session_id: "s10", hook_event_name: "UserPromptSubmit", prompt: "next task" };
+  const plain = transcript(home, { tokens: 30_000, text: "🟢 done", uuid: "o1" });
+  assert.doesNotMatch(run({ ...base, transcript_path: plain }, home).json.hookSpecificOutput.additionalContext, /orca/i, "no Orca text outside Orca");
+  const orca = transcript(home, { tokens: 30_000, text: "🟢 done", uuid: "o2" });
+  const ctx = run({ ...base, transcript_path: orca }, home, { ORCA_AGENT_SESSION_ID: "x" }).json.hookSpecificOutput.additionalContext;
+  assert.match(ctx, /offer to start it .*orca agent launch --agent claude --worktree current --prompt/);
+}
+
 // Old session and 1M model both produce a warning.
 {
   const home = fresh();
