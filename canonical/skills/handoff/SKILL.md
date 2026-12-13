@@ -13,6 +13,12 @@ If the user supplied `$ARGUMENTS`, use that as the requested next step or scope 
 
 Return exactly one fenced markdown code block. Use the format in [HANDOFF-FORMAT.md](./HANDOFF-FORMAT.md). Add no extra commentary unless a one-sentence lead-in is genuinely helpful.
 
+**Under Orca** (`ORCA_AGENT_SESSION_ID` is set and `orca` is on the PATH), the block is not the end. Write the handoff to `.tasks/<issue#>-<slug>/handoff-<next-step>.md` (or a gitignored path the repo already uses), then end with one line that offers to start the next session. On the user's yes, launch it yourself and report the launch, never ask them to paste:
+
+    orca agent launch --agent claude --worktree current --prompt "$(cat <handoff file>)" --focus --json
+
+Report the `outcome.kind` and session id the command printed. If the launch reply is lost, retry with `--retry-launch <operationId>` from the error, never as a fresh launch. This mirrors the session-hygiene rule in `rules/common/cost-guardrails.md`.
+
 </what-to-do>
 
 <supporting-info>
