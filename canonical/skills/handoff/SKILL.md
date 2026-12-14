@@ -13,11 +13,16 @@ If the user supplied `$ARGUMENTS`, use that as the requested next step or scope 
 
 Return exactly one fenced markdown code block. Use the format in [HANDOFF-FORMAT.md](./HANDOFF-FORMAT.md). Add no extra commentary unless a one-sentence lead-in is genuinely helpful.
 
-**Under Orca** (`ORCA_AGENT_SESSION_ID` is set and `orca` is on the PATH), the block is not the end. Write the handoff to `.tasks/<issue#>-<slug>/handoff-<next-step>.md` (or a gitignored path the repo already uses), then end with one line that offers to start the next session. On the user's yes, launch it yourself and report the launch, never ask them to paste:
+**Under Orca** (`ORCA_AGENT_SESSION_ID` is set and `orca` is on the PATH), the block is not the end, and the `/handoff` call is the go-ahead: launch the next session yourself. Do not ask for confirmation, and never ask the user to paste.
 
-    orca agent launch --agent claude --worktree current --prompt "$(cat <handoff file>)" --focus --json
+1. Write the handoff to `.tasks/<issue#>-<slug>/handoff-<next-step>.md` (or a gitignored path the repo already uses).
+2. Launch the next agent in the same workspace with that file as its prompt, on the agent this session runs on (`claude` on Claude Code, `codex` on Codex):
 
-Report the `outcome.kind` and session id the command printed. If the launch reply is lost, retry with `--retry-launch <operationId>` from the error, never as a fresh launch. This mirrors the session-hygiene rule in `rules/common/cost-guardrails.md`.
+       orca agent launch --agent claude --worktree current --prompt "$(cat <handoff file>)" --focus --json
+
+3. Report the `outcome.kind` and session id the command printed, in one line, and still print the handoff block so it survives a failed launch.
+
+The handoff's stop gate still applies: the new agent briefs and waits. Only the launch skips confirmation. If the launch reply is lost, retry with `--retry-launch <operationId>` from the error, never as a fresh launch. This mirrors the session-hygiene rule in `rules/common/cost-guardrails.md`.
 
 </what-to-do>
 
