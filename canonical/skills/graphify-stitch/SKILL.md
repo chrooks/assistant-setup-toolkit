@@ -1,7 +1,7 @@
 ---
 name: graphify-stitch
 description: "Stitch cross-layer edges into a Graphify knowledge graph so one flow can be followed from a frontend call through its HTTP route to the database table it touches. Reads a repo-local .graphify-stitch.yaml of join rules and injects edges into graphify-out/graph.json after each `graphify update`. Use when a repo has graphify-out/ and `graphify path` or `graphify affected` stops at an HTTP call, a queue, or a table; when adopting Graphify stitching in a new repo; or when the user says 'stitch the graph', 'connect frontend to backend in graphify', or 'graphify can't cross HTTP'."
-argument-hint: "[adopt | run | hook]"
+argument-hint: "[adopt | run | hook | diagram]"
 ---
 
 # graphify-stitch
@@ -78,6 +78,47 @@ rules:
 - Ask narrow questions; a broad `query` truncates and the answer is often in the cut.
 ```
 
+## Diagram mode
+
+`/graphify-stitch diagram` (or "diagram this repo's architecture") draws one
+system-level architecture diagram from the stitched graph. `scripts/diagram_digest.py`
+rolls code nodes up into systems and counts the edges between them; diagram-design
+redraws that digest. Rationale, document, and concept nodes never count.
+
+1. **Graph.** `graphify-out/graph.json` missing → run `/graphify` first.
+2. **Stitch config.** `.graphify-stitch.yaml` missing or no stitched edges in the
+   graph → run "Adopt it in a repo" above. Without stitching, the diagram shows no
+   arrow across HTTP or into the database.
+3. **Group map.** The `diagram:` section of `.graphify-stitch.yaml` maps file globs
+   to systems. Missing → run `diagram_digest.py --propose`, show the proposal, and
+   ask the user once to confirm, rename, or merge systems. The names are their
+   call. Save the answer under `diagram:`.
+   ```yaml
+   diagram:
+     exclude: ["*/tests/*", "docs/*"]   # never drawn; counted in the ledger
+     min_count: 20                      # thinner arrows go to the faint list
+     systems:                           # first matching glob wins: list narrow before broad
+       - {name: API client, container: Frontend, glob: frontend/lib/api.ts}
+       - {name: Frontend lib, container: Frontend, glob: frontend/lib/*}
+   ```
+4. **Digest.** From the repo root run `python3 <this skill>/scripts/diagram_digest.py`.
+   It prints systems, containers, arrows, hubs, budget flags, faint edges, and a
+   fidelity ledger. Each stitched relation is its own arrow; all other relations
+   between a pair fold into one `code` arrow, with the split listed. Unmapped code
+   shows up in the summary: add it to a system or to `exclude`, then run it again.
+5. **Redraw.** Hand the digest to `/diagram-design` as an import (§11, "Extract,
+   don't render"): Architecture type, HTML, containers as groups, every arrow
+   labeled `relation · count` from the digest, stitched arrows visually distinct.
+   Over the edge budget → merge back-and-forth pairs or move a thin arrow to a
+   footnote; never invent an arrow or a count. Report the fidelity ledger with
+   each drawn arrow tied to its digest row. Save as
+   `docs/diagrams/architecture.html`.
+6. **Prove.** Serve the file on a URL the user's browser can open, drive it
+   headless, and confirm each arrow label matches the digest.
+
+On a second run, steps 1-3 pass silently; start at the digest. The same graph
+and map give the same digest, byte for byte.
+
 ## Gotchas
 
 - Graphify stores the graph undirected, so `affected` decides an edge's direction
@@ -93,3 +134,5 @@ rules:
 
 `python3 scripts/test_stitch.py` builds a tiny repo and graph in a temp dir, stitches
 it twice, and checks the edges and the idempotency.
+`python3 scripts/test_diagram_digest.py` digests a 3-system fixture graph and checks
+the arrows, the fidelity ledger, `--propose`, `min_count`, and a stable re-run.
