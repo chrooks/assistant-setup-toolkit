@@ -29,8 +29,9 @@ with `python3 -I`. Set `S` to the scratchpad path.
    "authorization denied" / "unable to open" → Full Disk Access is missing for
    the terminal or editor. Tell the user (System Settings → Privacy & Security →
    Full Disk Access, then restart the app). Do not work around it.
-2. **Resolve the contact.** `thread.py handles "<name|phone|email>"`. A name
-   resolves through the Contacts card. One person usually has several handles
+2. **Resolve the contact.** `thread.py handles "<name|phone|email>"`. Any of the
+   three resolves through the Contacts card, so a phone number also pulls in the
+   person's emails (and vice versa). One person usually has several handles
    (iMessage, SMS, RCS, email) — all are included. Show the user which handles
    matched if there is any doubt.
 3. **Export the 1:1 thread.** `thread.py export "<contact>" $S/thread.tsv <FirstName>`.
@@ -44,14 +45,24 @@ with `python3 -I`. Set `S` to the scratchpad path.
    it ("it's slow for me", "fade", "punt", "I'm out"). Grep again on those
    terms, filtered to their side, and read the new windows. Fuzzy topics need
    this pass; keywords alone miss most of them.
+   **"Who started it" questions** (who sends good morning first, who reaches
+   out after a fight): `thread.py firsts $S/thread.tsv '<regex>' [day_start_hour]`
+   tags every match **first** (nobody texted earlier that day), **reply** (the
+   other side matched earlier that day), or **midthread**. Treat `first` and
+   `midthread` as candidates for pass 3 — a `midthread` is often a real
+   initiation preceded by "I just woke up", and a `first` can still be a false
+   match ("Saturday morning").
 6. **Pass 3 — verify in context.** For each candidate, read a wider window:
    `thread.py context $S/thread.tsv <line>:<before>:<after>` (default 8 before,
    4 after; widen until the plan's setup is visible). For each, decide:
    - Did the thing actually happen as the user framed it? (Was there a real plan?
-     Who backed out first? Was it rescheduled rather than dropped?)
+     Who backed out first? Was it rescheduled rather than dropped? Did they
+     start it, or answer the user?)
    - Classify it: **strong** (clear instance), **weak** (loose plan, never
-     committed, rescheduled), **mutual** (both agreed), **excusable** (illness,
-     emergency, outside their control), or **drop** (false positive).
+     committed, rescheduled, or a reply rather than an initiation), **mutual**
+     (both agreed), **excusable** (illness, emergency, outside their control),
+     or **drop** (false positive). Adapt the class names to the question and
+     say what each means in the report.
    - Write one plain-English note on what the context shows.
 7. **Report.** Lead with the verified count by class. Then each instance,
    newest first: a heading with date, what it was, and its class; the excerpt

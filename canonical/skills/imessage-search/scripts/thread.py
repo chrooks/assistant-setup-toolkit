@@ -4,6 +4,8 @@
   thread.py handles <phone|email|name>        list matching handles + contact cards
   thread.py export  <phone|email|name> <out>  write the 1:1 thread as TSV (date, who, text)
   thread.py context <tsv> <line[:before[:after]]>...   print windows, ▶ marks the hit
+  thread.py firsts  <tsv> <regex> [day_start_hour=4]   tag each match: first (nobody texted
+                    earlier that day), reply (the other side matched earlier that day), or midthread
 
 Never writes to chat.db or the AddressBook. Tapback reactions are dropped on export.
 """
@@ -26,14 +28,24 @@ def digits(s):
 
 
 def contact_handles(query):
-    """Phones/emails from Contacts cards whose name matches query."""
+    """Phones/emails from Contacts cards matching query by name, phone, or email."""
     out, cards = set(), []
-    parts = query.split()
+    d = digits(query)[-10:]
     for f in glob.glob(AB_GLOB):
         db = ro(f)
-        rows = db.execute(
-            "select Z_PK, ZFIRSTNAME, ZLASTNAME from ZABCDRECORD where (ZFIRSTNAME||' '||coalesce(ZLASTNAME,'')) like ?",
-            (f"%{'%'.join(parts)}%",)).fetchall()
+        if "@" in query:
+            sql, arg = ("select distinct r.Z_PK, r.ZFIRSTNAME, r.ZLASTNAME from ZABCDRECORD r join ZABCDEMAILADDRESS e "
+                        "on e.ZOWNER=r.Z_PK where lower(e.ZADDRESS)=lower(?)"), query
+        elif len(d) >= 7:
+            sql, arg = ("select distinct r.Z_PK, r.ZFIRSTNAME, r.ZLASTNAME from ZABCDRECORD r join ZABCDPHONENUMBER p "
+                        "on p.ZOWNER=r.Z_PK where p.ZFULLNUMBER is not null"), None
+        else:
+            sql, arg = ("select Z_PK, ZFIRSTNAME, ZLASTNAME from ZABCDRECORD "
+                        "where (ZFIRSTNAME||' '||coalesce(ZLASTNAME,'')) like ?"), f"%{'%'.join(query.split())}%"
+        rows = db.execute(sql, (arg,) if arg else ()).fetchall()
+        if arg is None:  # phone: match on normalized digits, which SQL can't do portably
+            rows = [r for r in rows if any(digits(n or "")[-10:] == d for (n,) in
+                    db.execute("select ZFULLNUMBER from ZABCDPHONENUMBER where ZOWNER=?", (r[0],)))]
         for pk, first, last in rows:
             phones = [r[0] for r in db.execute("select ZFULLNUMBER from ZABCDPHONENUMBER where ZOWNER=?", (pk,))]
             emails = [r[0] for r in db.execute("select ZADDRESS from ZABCDEMAILADDRESS where ZOWNER=?", (pk,))]
@@ -44,10 +56,9 @@ def contact_handles(query):
 
 def resolve(query):
     db = ro(CHAT_DB)
-    keys = {query} if (digits(query) or "@" in query) else set()
-    cards = []
-    if not keys:
-        keys, cards = contact_handles(query)
+    keys, cards = contact_handles(query)
+    if digits(query) or "@" in query:
+        keys.add(query)  # the raw handle counts even with no Contacts card
     rows = set()
     for k in keys:
         if "@" in k:
@@ -125,6 +136,31 @@ def context(tsv, specs):
             print(f"{'▶' if k == n else ' '} {stamp} {who}: {t[:200]}")
 
 
+def firsts(tsv, pattern, day_start=4):
+    import datetime as dt
+    rx = re.compile(pattern, re.I)
+    rows = [l.split("\t") for l in open(tsv).read().splitlines()]
+    ts = [dt.datetime.strptime(r[0], "%Y-%m-%d %H:%M:%S") for r in rows]
+    tally = {}
+    for i, (d, who, text) in enumerate(rows):
+        if not rx.search(text):
+            continue
+        start = ts[i].replace(hour=day_start, minute=0, second=0)
+        if ts[i] < start:
+            start -= dt.timedelta(days=1)
+        prior = [rows[j] for j in range(i - 1, -1, -1) if ts[j] >= start][:500]
+        if not prior:
+            tag = "first"
+        elif any(p[1] != who and rx.search(p[2]) for p in prior):
+            tag = "reply"
+        else:
+            tag = "midthread"
+        tally[(who, tag)] = tally.get((who, tag), 0) + 1
+        print(f"{i + 1}\t{who}\t{tag}\t{d[:16]}\t{text[:120]}")
+    for k, v in sorted(tally.items()):
+        print(f"# {k[0]} {k[1]}: {v}", file=sys.stderr)
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit(__doc__)
@@ -137,6 +173,8 @@ if __name__ == "__main__":
             print("handle:", h)
     elif cmd == "export":
         export(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "them")
+    elif cmd == "firsts":
+        firsts(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 4)
     elif cmd == "context":
         context(sys.argv[2], sys.argv[3:])
     else:
