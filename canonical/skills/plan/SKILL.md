@@ -68,12 +68,12 @@ milestones follow from the "solve at scale" line, not the other way round.
 
 The human-centered design line is the **blueprint position**: the Journey or
 Loop the work moves, its stage, frontstage or backstage, and where it crosses
-the line of visibility. Draw the full **Service Blueprint** (Step 6) by change
-type: when the work adds, removes, or reorders a Journey step or Loop stage, or
-adds a Seam. Everything else — bug fixes included — carries the one line. A
-bug fix names both ends: the backstage fault and the frontstage Touchpoint
-where it surfaces, which is where its proof drives. Work with no human
-Touchpoint writes "no human Touchpoint — <why>".
+the line of visibility. Draw the full **Service Blueprint** (Step 6) by
+default for every plan with a human Touchpoint. Skip it only for a one-file bug
+fix or work with no human Touchpoint; those carry the one line instead. A bug
+fix names both ends: the backstage fault and the frontstage Touchpoint where it
+surfaces, which is where its proof drives. Work with no human Touchpoint writes
+"no human Touchpoint — <why>".
 
 Within each milestone, decompose the work into tasks sized **2–5 minutes** for
 a competent agent. Each task names its **exact file paths** and ends with a
@@ -193,12 +193,17 @@ Present the plan as a walkthrough, not a wall of text:
 
 - A one-line recap of the settled decisions (from the Decision Ledger).
 - The approach and the milestones, in order.
-- The **Service Blueprint** when the change type calls for one (Step 2), via
-  `/diagram` (the editorial diagram-design page by default; `md` only when the
-  user asks for a quick in-chat sketch). Four lanes, top to bottom: user
-  actions, frontstage, backstage, support. Loops are return arrows; each Seam
-  is marked where an arrow crosses the line of visibility. Otherwise, the
-  one-line blueprint position, plus any other diagram that helps.
+- The **Service Blueprint** (default per Step 2), via `/diagram` (the
+  editorial diagram-design page by default; `md` only when the user asks for a
+  quick in-chat sketch). Four lanes, top to bottom: user actions, frontstage,
+  backstage, support. Loops are return arrows or a stated return; each Seam is
+  marked where it crosses the line of visibility. Save it beside the plan as
+  `.tasks/<issue#>-<slug>/blueprint.html`. **Show it inline**: when
+  `ORCA_CHAT_SCRATCH_DIR` is set (an Orca chat), copy the HTML into that folder
+  under a fresh name, drop any `min-height: 100vh`, and put
+  `::orca-visual{file="<name>.html" title="Service blueprint"}` on its own line in
+  the walkthrough. Elsewhere, render a PNG beside it and point at the file. When
+  the blueprint is skipped, give the one-line blueprint position instead.
 - The acceptance criteria, each beside its proof method (a `/table md` table
   reads well here).
 
