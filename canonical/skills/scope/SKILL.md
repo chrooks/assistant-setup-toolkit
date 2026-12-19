@@ -48,8 +48,10 @@ Produce a sizing verdict, always:
   owns (a naming choice already made is not one; an unstated trade-off is).
 - **Name what the four principles demand.** One line each, from the "Four
   principles for every problem → solution" section of
-  `~/.claude/rules/common/development-workflow.md`: human-centered design (who
-  is met where), solution architecture (the one home per responsibility),
+  `~/.claude/rules/common/development-workflow.md`: human-centered design (the
+  blueprint position: the Journey or Loop it moves, the stage, frontstage or
+  backstage, and where it crosses the line of visibility; or "no human
+  Touchpoint — <why>"), solution architecture (the one home per responsibility),
   solve at scale (this case, all cases, the pattern), separation of concerns
   (the Boundaries the work sits inside). A demand you cannot name yet is a
   Meaningful Decision — add it to the list above. `/plan` carries the four
@@ -83,8 +85,9 @@ rethink, or a redesign — the route runs `/idea-to-design` first, preceded by
 `/discover` when the frame belongs to people the user has not talked to yet. It
 produces the design frame (intent, user, Design Boundary, first Vertical Slice)
 that `/plan` otherwise assumes it was handed. For a change that keeps the user's
-steps as they are, name the intent in one line — the journey step it touches, who
-meets it, and the value it adds — and carry it forward.
+steps as they are, the blueprint position from Step 2 is the intent — the
+Journey or Loop stage it touches, who meets it, and the value it adds — carried
+forward.
 
 > The full treatment of design across the lifecycle lives in the `dev` Skill,
 > "User-facing work: design is a first-class thread, not a finishing coat."
