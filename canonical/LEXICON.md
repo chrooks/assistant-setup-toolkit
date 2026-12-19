@@ -76,6 +76,18 @@ _Avoid_: UI, screen, frontend
 A specific moment where a user interacts with a product, service, or system.
 _Avoid_: step, screen, interaction
 
+**Journey**:
+A one-pass path a person walks through a system to reach an outcome; it ends. Onboarding and a drill-down are Journeys.
+_Avoid_: user flow, funnel, process
+
+**Loop**:
+A cycle a person or system repeats on a trigger, where each pass feeds the next. The core loop is the repeated activity that delivers the value; a double-loop (Argyris) is a loop whose output changes the rules the core loop runs on.
+_Avoid_: workflow, routine, habit loop
+
+**Service Blueprint**:
+A diagram with the Journey on top and the Loops that serve it underneath, in lanes: user actions, frontstage, backstage, support. The line of visibility separates what the user sees from what the system does; Seams sit where an arrow crosses it.
+_Avoid_: architecture diagram, flowchart, system map
+
 **Signifier**:
 A visible cue that communicates an Affordance.
 _Avoid_: hint, decoration, label
@@ -141,6 +153,7 @@ _AKA_: thread
 ## Relationships
 
 - Use the design terms **Honest Signifier**, **Transparent Friction**, **Design Boundary**, **Partnership Model**, and **Software as Education** when they clarify design intent.
+- A Journey is often a Loop's precondition (onboarding before the first pass). A Loop the user runs should leave them more capable each pass: the Partnership Model shape, not the engagement-economy habit loop.
 - The Lexicon stays lean because it loads in every context window.
 
 <!-- Maintenance notes (never load):
