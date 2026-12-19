@@ -6,7 +6,7 @@
 
 Name what each demands before building. Give a build order that proves the first case by hand without blocking the rest. `/scope` names the four demands; `/plan` carries them into the ExecPlan.
 
-- **Human-centered design**: meet people where they are and help them get where they need to go.
+- **Human-centered design — journey on top, loops underneath**: meet people where they are and help them get where they need to go. Conceive every solution as a Service Blueprint: the Journey a person walks on top, the Loops that serve it underneath. Name where the work sits on it: the Journey or Loop, the stage, frontstage or backstage, and where it crosses the line of visibility. A bug is usually a backstage fault that surfaces at a frontstage Touchpoint; name both ends. Work with no human Touchpoint says so with its reason.
 - **Solution architecture**: one home per responsibility. Name the Boundaries and the Seams.
 - **Solve at scale, three levels**: this case, all cases, the pattern. Design the Contracts generically first; write code after the first case lands by hand.
 - **Separation of concerns**: honor every Boundary the work sits inside: data, money, record. One repo per context, one machine per repo; no cross-repo read.
